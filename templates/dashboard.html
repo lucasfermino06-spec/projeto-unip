@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TechHelp Solutions</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="sidebar">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
+        </div>
+        <nav class="nav-menu">
+            <ul>
+                <li class="active">
+                    <a href="#">
+                        <i class="fas fa-home"></i>
+                        <span>Início</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('chat_route') }}">
+                        <i class="fas fa-robot"></i>
+                        <span>ChatBot</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('abrir_chamado') }}">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Abrir Chamados</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('visualizar_chamados') }}">
+                        <i class="fas fa-list"></i>
+                        <span>Visualizar Chamados</span>
+                    </a>
+                </li>
+                {% if current_user.is_admin %}
+                <li>
+                    <a href="{{ url_for('relatorios') }}">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                {% endif %}
+                <li class="menu-divider"></li>
+                <!-- BOTÃO CONTA - Destaque visual especial -->
+                <li class="conta-button">
+                    <a href="{{ url_for('conta') }}">
+                        <i class="fas fa-cog"></i>
+                        <span>Conta</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('logout') }}">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Sair</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        <header>
+            <div class="header-left">
+                <h1>Bem-vindo, {{ current_user.username }}!</h1>
+                <p>Gerencie sua conta e acesse o chat</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span>{{ current_user.username }}</span>
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="dashboard-content">
+            <div class="welcome-card">
+                <div class="welcome-text">
+                    <h2>Olá, {{ current_user.username }}! 👋</h2>
+                    <p>Bem-vindo ao seu painel de controle. Aqui você pode gerenciar sua conta e acessar o chat com o ThAI.</p>
+                    <a href="{{ url_for('chat_route') }}" class="btn btn-primary">
+                        <i class="fas fa-robot"></i> Ir para o Chat
+                    </a>
+                </div>
+                <div class="welcome-image">
+                    <img src="{{ url_for('static', filename='images/chatbot-illustration.svg') }}" alt="Chatbot">
+                </div>
+            </div>
+            
+            <div class="welcome-message">
+                <h2>Bem-vindo ao Painel de Controle</h2>
+                <p>Selecione uma opção no menu lateral para começar.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-color: #4f46e5;
+    --primary-light: #6366f1;
+    --secondary-color: #f59e0b;
+    --text-color: #1f2937;
+    --text-light: #6b7280;
+    --bg-color: #f9fafb;
+    --sidebar-bg: #1e1b4b;
+    --card-bg: #ffffff;
+    --border-color: #e5e7eb;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    width: 250px;
+    background-color: var(--sidebar-bg);
+    color: white;
+    padding: 1.5rem 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.logo {
+    text-align: center;
+    padding: 0 1.5rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.logo img {
+    max-width: 150px;
+    height: auto;
+}
+
+.nav-menu ul {
+    padding: 0 1rem;
+}
+
+.nav-menu li {
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.nav-menu li a {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    transition: all 0.2s ease;
+}
+
+.nav-menu li a i {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+}
+
+.nav-menu li a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+/* Destaque especial para o botão Conta */
+.conta-button {
+    position: relative;
+}
+
+.conta-button::before {
+    content: "⚙️";
+    position: absolute;
+    right: 1rem;
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.conta-button a {
+    background-color: rgba(79, 70, 229, 0.1);
+    border-left: 3px solid var(--primary-color);
+    font-weight: 500;
+    padding-right: 2.5rem !important;
+}
+
+.conta-button a:hover {
+    background-color: rgba(79, 70, 229, 0.2);
+    color: white;
+    transform: translateX(5px);
+}
+
+/* Main Content Styles */
+.main-content {
+    flex: 1;
+    margin-left: 250px;
+    padding: 2rem;
+}
+
+/* Header Styles */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-left h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 0.25rem;
+}
+
+.header-left p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+}
+
+/* Welcome Card */
+.welcome-card {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    border-radius: 1rem;
+    padding: 2rem;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.welcome-text h2 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.welcome-text p {
+    margin-bottom: 1.5rem;
+    max-width: 500px;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+    outline: none;
+}
+
+.btn i {
+    margin-right: 0.5rem;
+}
+
+.btn-primary {
+    background-color: white;
+    color: var(--primary-color);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.welcome-image img {
+    max-width: 300px;
+    height: auto;
+}
+
+/* Stats Grid */
+/* Menu Divider */
+.menu-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.1);
+    margin: 0.75rem 1.5rem;
+    list-style: none;
+}
+
+/* Menu Items */
+.nav-menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nav-menu li a {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.nav-menu li a:hover,
+.nav-menu li.active a {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-left-color: var(--primary-color);
+}
+
+.nav-menu li a i {
+    width: 24px;
+    margin-right: 0.75rem;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+/* Welcome Message */
+.welcome-message {
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    margin: 2rem auto 0;
+}
+
+.welcome-message h2 {
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.welcome-message p {
+    color: var(--gray-600);
+    margin-bottom: 0;
+}
+
+.stat-link {
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    color: var(--text-light);
+    transition: all 0.2s ease;
+}
+
+.stat-link:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .welcome-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .welcome-text {
+        margin-bottom: 2rem;
+    }
+    
+    .welcome-image {
+        margin-top: 1.5rem;
+    }
+    
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 250px; /* Mantém a largura original */
+    }
+    
+    .sidebar .logo {
+        padding: 0.5rem;
+    }
+    
+    .sidebar .logo img {
+        width: 40px;
+    }
+    
+    /* Remove o texto oculto para manter os botões visíveis */
+    .nav-menu li a span {
+        display: inline; /* Mantém o texto visível */
+        font-size: 0.8rem; /* Reduz um pouco o tamanho da fonte */
+    }
+    
+    .nav-menu li a i {
+        margin-right: 0.5rem; /* Reduz a margem do ícone */
+        font-size: 1rem;
+    }
+    
+    .main-content {
+        margin-left: 250px; /* Mantém a margem esquerda */
+    }
+    
+    /* Adiciona rolagem se necessário */
+    .sidebar {
+        overflow-y: auto;
+    }
+}
+</style>
+<script>
+    // Toggle mobile menu
+    function toggleMenu() {
+        const sidebar = document.querySelector('.sidebar');
+        sidebar.classList.toggle('active');
+    }
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+        const sidebar = document.querySelector('.sidebar');
+        const menuButton = document.querySelector('.menu-button');
+        
+        if (window.innerWidth <= 768 && 
+            !sidebar.contains(event.target) && 
+            !menuButton.contains(event.target)) {
+            sidebar.classList.remove('active');
+        }
+    });
+</script>
+</body>
+</html>

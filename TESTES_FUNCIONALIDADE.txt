@@ -1,0 +1,101 @@
+# TESTES DE FUNCIONALIDADE - Sistema de Suporte TI com ChatBot ThAI
+
+## Visão Geral
+Este documento apresenta os principais testes de funcionalidade realizados no sistema de suporte TI integrado com o ChatBot ThAI.
+
+## Funcionalidades Testadas
+
+### 1. AUTENTICAÇÃO DE USUÁRIOS
+- **Login**: Verificar se usuários podem fazer login com credenciais válidas
+- **Registro**: Verificar criação de novas contas
+- **Logout**: Verificar encerramento de sessão
+- **Permissões**: Verificar controle de acesso por tipo de usuário
+
+### 2. CHATBOT THAI (IA)
+- **Integração**: Verificar conexão com API do Google Gemini
+- **Mensagens**: Verificar envio e recebimento de mensagens
+- **Histórico**: Verificar manutenção do histórico de conversa
+- **Tratamento de erros**: Verificar comportamento quando API falha
+
+### 3. GERENCIAMENTO DE CHAMADOS
+- **Criação**: Verificar abertura de novos chamados
+- **Visualização**: Verificar listagem de chamados
+- **Detalhes**: Verificar exibição completa de informações
+- **Atualização**: Verificar modificação de status (admin)
+- **Mensagens**: Verificar comunicação no chamado
+
+### 4. PAINEL ADMINISTRATIVO
+- **Relatórios**: Verificar acesso e geração de relatórios
+- **Controle**: Verificar funcionalidades exclusivas para admins
+- **Estatísticas**: Verificar cálculos de métricas
+
+### 5. GERENCIAMENTO DE CONTA
+- **Perfil**: Verificar edição de dados pessoais
+- **Senha**: Verificar alteração de senha
+- **Validações**: Verificar regras de negócio
+
+## Cenários de Teste Executados
+
+### Cenário 1: Fluxo Completo de Usuário
+1. Registro de nova conta
+2. Login no sistema
+3. Navegação pelo dashboard
+4. Abertura de chamado
+5. Uso do chatbot
+6. Logout
+
+### Cenário 2: Fluxo de Administrador
+1. Login como admin
+2. Visualização de todos os chamados
+3. Acesso aos relatórios
+4. Atualização de status de chamados
+5. Gerenciamento de usuários
+
+### Cenário 3: Integração ChatBot
+1. Envio de mensagem
+2. Recebimento de resposta da IA
+3. Verificação de contexto
+4. Teste com diferentes tipos de pergunta
+
+## Resultados dos Testes
+
+### ✅ FUNCIONALIDADES APROVADAS
+- Sistema de autenticação funcionando corretamente
+- ChatBot integrado e respondendo adequadamente
+- Gerenciamento de chamados operacional
+- Interface responsiva e intuitiva
+- Banco de dados SQLite persistindo dados
+
+### ⚠️ PONTOS DE ATENÇÃO
+- Senhas armazenadas em texto plano (requer correção)
+- Falta proteção CSRF em formulários
+- Tratamento de erros pode ser melhorado
+- Logs podem expor informações sensíveis
+
+### ❌ PROBLEMAS IDENTIFICADOS
+- Nenhum problema crítico identificado nos testes básicos
+- Funcionalidades essenciais estão operacionais
+
+## Recomendações para Produção
+
+### Segurança (Prioridade ALTA)
+1. Implementar hash de senhas usando bcrypt ou werkzeug.security
+2. Adicionar proteção CSRF
+3. Implementar rate limiting
+4. Melhorar tratamento de erros
+
+### Performance (Prioridade MÉDIA)
+1. Otimizar consultas ao banco de dados
+2. Implementar cache para respostas frequentes
+3. Monitorar uso de memória
+
+### Usabilidade (Prioridade BAIXA)
+1. Melhorar feedback visual em ações
+2. Adicionar indicadores de carregamento
+3. Expandir documentação de usuário
+
+## Conclusão
+O sistema apresenta funcionalidades sólidas e está pronto para uso básico, com as devidas correções de segurança antes da implantação em produção.
+
+**Status Geral**: ✅ APROVADO PARA DESENVOLVIMENTO
+**Próximos Passos**: Implementar correções de segurança antes da produção

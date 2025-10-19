@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechHelp - Suporte em T.I</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #000033;
+            --secondary-color: #4a6fa5;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .chat-container {
+            height: 65vh;
+            border: 1px solid #e1e4e8;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .message {
+            margin: 12px 0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .bot-message {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        
+        .input-group {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        #user-input {
+            border: none;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+        }
+        
+        #send-button {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 0 20px;
+            transition: background-color 0.2s;
+        }
+        
+        #send-button:hover {
+            background-color: #001a4d;
+        }
+        
+        .typing-indicator {
+            display: none;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #6c757d;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .welcome-message i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-robot me-2" style="color: var(--primary-color);"></i>
+                            <h4 class="mb-0">TechHelp Assistente</h4>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm me-2" title="Voltar ao Painel">
+                                <i class="fas fa-arrow-left me-1"></i> Painel
+                            </a>
+                            <button id="clear-chat" class="btn btn-outline-secondary btn-sm me-2" title="Limpar histórico">
+                                <i class="fas fa-trash-alt me-1"></i> Limpar
+                            </button>
+                            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="chat-container" id="chat-container">
+                            <div class="welcome-message">
+                                <i class="fas fa-comments"></i>
+                                <h5>Olá! 👋 Eu sou o TechHelp</h5>
+                                <p class="mb-0">Como posso te ajudar hoje com tecnologia?</p>
+                            </div>
+                        </div>
+                        <div class="typing-indicator" id="typing-indicator">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </div>
+                        <div class="p-3">
+                            <div class="input-group">
+                                <input type="text" id="user-input" class="form-control" 
+                                       placeholder="Digite sua mensagem..." autocomplete="off">
+                                <button class="btn btn-primary" id="send-button">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2 text-center">Pressione Enter para enviar</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        
+        // Auto-focus no campo de mensagem
+        document.addEventListener('DOMContentLoaded', () => {
+            userInput.focus();
+            
+            // Adiciona mensagem inicial do bot
+            setTimeout(() => {
+                addMessage('Olá! 😊 Meu nome é TechHelp e estou aqui para te ajudar com qualquer dúvida de tecnologia de um jeito bem tranquilo. Pode me chamar só de Tech! Antes de começar, qual é o seu nome?', false);
+            }, 800);
+        });
+
+        function addMessage(message, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            // Processa Markdown e formata mensagens
+            const formattedMessage = marked.parse(message);
+            messageDiv.innerHTML = formattedMessage;
+            
+            // Adiciona horário
+            const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'message-time';
+            timeSpan.textContent = time;
+            messageDiv.appendChild(timeSpan);
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // Remove a mensagem de boas-vindas após o primeiro envio
+            const welcomeMessage = document.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.style.display = 'none';
+            }
+
+            // Adiciona mensagem do usuário
+            addMessage(message, true);
+            userInput.value = '';
+            
+            // Mostra indicador de digitação
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                console.log('Enviando mensagem para o servidor...');
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message }),
+                });
+
+                console.log('Resposta recebida do servidor:', response);
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('Erro na resposta do servidor:', errorData);
+                    const errorMessage = errorData.details || 'Erro desconhecido';
+                    addMessage(`Ops! 😅 ${errorMessage}`, false);
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Dados da resposta:', data);
+                
+                if (data.error) {
+                    console.error('Erro na resposta da API:', data.error);
+                    const errorMessage = data.details || 'Tente novamente mais tarde';
+                    addMessage(`Ops! 😅 ${errorMessage}`, false);
+                } else {
+                    addMessage(data.response, false);
+                }
+            } catch (error) {
+                console.error('Erro ao enviar mensagem:', error);
+                addMessage('Parece que tivemos um erro de conexão. Consegue tentar novamente? 🌐', false);
+            } finally {
+                typingIndicator.style.display = 'none';
+            }
+        }
+
+        // Função para limpar o chat
+        async function clearChat() {
+            const confirmClear = confirm('Tem certeza que deseja limpar o histórico de conversa?');
+            if (!confirmClear) return;
+            
+            try {
+                const response = await fetch('/clear_chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    // Limpa a interface do usuário
+                    const chatContainer = document.getElementById('chat-container');
+                    const welcomeMessage = `
+                        <div class="welcome-message">
+                            <i class="fas fa-comments"></i>
+                            <h5>Olá! 👋 Eu sou o TechHelp</h5>
+                            <p class="mb-0">Como posso te ajudar hoje com tecnologia?</p>
+                        </div>`;
+                    chatContainer.innerHTML = welcomeMessage;
+                    
+                    // Mostra mensagem de sucesso
+                    const successMessage = document.createElement('div');
+                    successMessage.className = 'alert alert-success alert-dismissible fade show mt-2 mx-3';
+                    successMessage.role = 'alert';
+                    successMessage.innerHTML = `
+                        ${data.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    chatContainer.appendChild(successMessage);
+                    
+                    // Rola para a mensagem de sucesso
+                    successMessage.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    throw new Error(data.message || 'Erro ao limpar o histórico');
+                }
+            } catch (error) {
+                console.error('Erro ao limpar o chat:', error);
+                alert('Erro ao limpar o histórico de conversa. Por favor, tente novamente.');
+            }
+        }
+        
+        // Adiciona o evento de clique ao botão de limpar chat
+        document.getElementById('clear-chat').addEventListener('click', clearChat);
+        
+        // Enviar mensagem ao clicar no botão
+        sendButton.addEventListener('click', sendMessage);
+        
+        // Enviar mensagem ao pressionar Enter
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
